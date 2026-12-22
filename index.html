@@ -19,7 +19,26 @@ button.on,button.go{background:#4b3df0;border-color:#4b3df0;color:#fff}
 @media (prefers-color-scheme:dark){body{background:#0f1020;color:#eef0ff}.card,input,button{background:#191b31;border-color:#2e3152}button.on,button.go{background:#4b3df0;border-color:#4b3df0;color:#fff}}
 </style>
 </head>
-<body>
+<body><input type="file" id="videoFile" accept="video/*">
+<button id="shareVideo">Video upload karein</button>
+<p id="videoMsg"></p>
+<script>
+document.getElementById('shareVideo').onclick = async () => {
+  const file = document.getElementById('videoFile').files[0];
+  const msg = document.getElementById('videoMsg');
+  if (!file) { msg.textContent = 'Pehle video chuniye'; return; }
+  if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
+    msg.textContent = 'Chrome mein try karein';
+    return;
+  }
+  try {
+    await navigator.share({ files: [file] });
+    msg.textContent = '';
+  } catch (e) {
+    if (e.name !== 'AbortError') msg.textContent = 'Share nahi hua';
+  }
+};
+</script>
 <main>
 <h1>Creator Studio</h1>
 <p id="intro"></p>
