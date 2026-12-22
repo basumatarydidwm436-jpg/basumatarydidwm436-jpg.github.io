@@ -15,47 +15,68 @@ input{width:100%;box-sizing:border-box}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 button{cursor:pointer}
 button.on,button.go{background:#4b3df0;border-color:#4b3df0;color:#fff}
-@media (prefers-color-scheme:dark){body{background:#0f1020;color:#eef0ff}.card,input,button{background:#191b31;border-color:#2e3152}}
+@media (prefers-color-scheme:dark){body{background:#0f1020;color:#eef0ff}.card,input,button{background:#191b31;border-color:#2e3152}button.on,button.go{background:#4b3df0;border-color:#4b3df0;color:#fff}}
 </style>
 </head>
 <body>
 <main>
 <h1>Creator Studio</h1>
-<p>Type your topic and get free captions, hashtags, titles and ideas. No login needed.</p>
-<input id="topic" placeholder="Topic, e.g. Maggi recipe" aria-label="Topic">
+<p id="intro"></p>
+<input id="topic">
 <div class="row" id="lang"></div>
 <div class="row" id="cat"></div>
 <div class="row" id="type"></div>
-<div class="row"><button class="go" id="go">Generate</button></div>
+<div class="row"><button class="go" id="go"></button></div>
 <div id="out"></div>
-<div class="row"><a href="https://wa.me/?text=Free%20captions%20and%20video%20ideas%3A%20https%3A%2F%2Fbasumatarydidwm436-jpg.github.io" target="_blank" rel="noopener" style="color:inherit">Share this website on WhatsApp</a></div>
-<div class="card"><h2>Tips for a good post</h2>
-<p><b>Title:</b> say clearly what the video offers. Avoid false clickbait.</p>
-<p><b>Thumbnail:</b> one large face or object, and 3-4 words.</p>
-<p><b>First 5 seconds:</b> get straight to the point.</p></div>
-<div class="card"><b>Privacy:</b> What you type stays on your phone. This website does not save it or send it anywhere.</div>
+<div class="row"><a id="share" href="https://wa.me/?text=Free%20captions%20and%20video%20ideas%3A%20https%3A%2F%2Fbasumatarydidwm436-jpg.github.io" target="_blank" rel="noopener" style="color:inherit"></a></div>
+<div class="card" id="tips"></div>
+<div class="card" id="privacy"></div>
 </main>
 <script>
 const DATA={
 Hinglish:{
 Captions:["{t} ka asli maza yahan hai. Poora dekho!","Aaj try kiya: {t}. Aapko kaisa laga?","{t} pehli baar? Yeh zaroor dekho.","Simple tareeke se {t}. Save kar lo.","{t} wale dost ko tag karo!"],
 Titles:["{t}: Aasaan tareeka (Step by Step)","Maine {t} try kiya, yeh hua","{t} mein yeh 5 galtiyan mat karna","Beginners ke liye {t}","{t}: Sirf 5 minute mein samjho"],
-Ideas:["{t} ki shuruaat kaise karein","{t} mein 5 common galtiyan","{t}: sasta vs mehenga","7 din ka {t} challenge","{t} par aapke sawaalon ke jawab"]},
+Ideas:["{t} ki shuruaat kaise karein","{t} mein 5 common galtiyan","{t}: sasta vs mehenga","7 din ka {t} challenge","{t} par aapke sawaalon ke jawab"],
+Bio:["{t} creator | Har hafte naya video | Follow karo","Simple aur mazedaar {t} videos. Saath judiye!","{t} seekh raha hoon aur sikha raha hoon","Roz thoda {t}. Collab ke liye DM karein"],
+Thumbnails:["Hairaan chehra + likho: {t}?!","{t} ka pehle aur baad wala photo","{t} ka close-up + likho: AASAAN TAREEKA","Ek cheez par laal gola + likho: MISS MAT KARNA"]},
 English:{
 Captions:["Here's my take on {t}. Watch till the end!","Tried {t} today. What do you think?","New to {t}? Start here.","{t}, made simple. Save this for later.","Tag a friend who loves {t}!"],
 Titles:["{t}: The Easy Way (Step by Step)","I Tried {t} and This Happened","5 {t} Mistakes to Avoid","{t} for Beginners","{t} Explained in 5 Minutes"],
-Ideas:["How to get started with {t}","5 common {t} mistakes","{t}: cheap vs expensive","A 7-day {t} challenge","Answering your {t} questions"]}};
-const EXTRA={"English": {"Bio": ["{t} creator | New videos every week | Follow for more", "I make {t} content that's simple and fun. Join me!", "Learning and sharing {t}, one video at a time", "Your daily dose of {t}. DM for collabs"], "Thumbnails": ["Big surprised face + the words: {t}?!", "Before and after split of {t}", "Close-up of {t} + the words: EASY WAY", "Red circle on one detail + the words: DON'T MISS"]}, "Hinglish": {"Bio": ["{t} creator | Har hafte naya video | Follow karo", "Simple aur mazedaar {t} videos. Saath judiye!", "{t} seekh raha hoon aur sikha raha hoon", "Roz thoda {t}. Collab ke liye DM karein"], "Thumbnails": ["Hairaan chehra + likho: {t}?!", "{t} ka pehle aur baad wala photo", "{t} ka close-up + likho: AASAAN TAREEKA", "Ek cheez par laal gola + likho: MISS MAT KARNA"]}};
-for(const l in EXTRA)Object.assign(DATA[l],EXTRA[l]);
-const CATS={"General": {"English": [], "Hinglish": []}, "Cooking": {"English": ["{t} in 10 minutes", "{t} with only 3 ingredients", "Street style {t} at home"], "Hinglish": ["10 minute mein {t}", "Sirf 3 cheezon se {t}", "Ghar par street style {t}"]}, "Gaming": {"English": ["{t}: pro tips nobody told you", "Noob vs pro in {t}", "My best {t} moments"], "Hinglish": ["{t} ke pro tips", "{t} mein noob vs pro", "Mere best {t} moments"]}, "Comedy": {"English": ["When {t} goes completely wrong", "Types of people during {t}", "Expectation vs reality: {t}"], "Hinglish": ["Jab {t} ulta pad jaye", "{t} ke time har tarah ke log", "{t}: soch vs sachchai"]}, "Travel": {"English": ["{t} on a small budget", "One day in {t}", "Mistakes to avoid at {t}"], "Hinglish": ["Kam budget mein {t}", "{t} mein ek din", "{t} par yeh galtiyan mat karna"]}};
+Ideas:["How to get started with {t}","5 common {t} mistakes","{t}: cheap vs expensive","A 7-day {t} challenge","Answering your {t} questions"],
+Bio:["{t} creator | New videos every week | Follow for more","I make {t} content that's simple and fun. Join me!","Learning and sharing {t}, one video at a time","Your daily dose of {t}. DM for collabs"],
+Thumbnails:["Big surprised face + the words: {t}?!","Before and after split of {t}","Close-up of {t} + the words: EASY WAY","Red circle on one detail + the words: DON'T MISS"]},
+"हिन्दी":{
+Captions:["{t} का असली मज़ा यहाँ है। पूरा देखिए!","आज आज़माया: {t}। आपको कैसा लगा?","{t} पहली बार? यह ज़रूर देखिए।","{t}, आसान तरीके से। सेव कर लीजिए।","{t} पसंद करने वाले दोस्त को टैग करें!"],
+Titles:["{t}: आसान तरीका (स्टेप बाय स्टेप)","मैंने {t} आज़माया, फिर यह हुआ","{t} में ये 5 गलतियाँ मत करना","शुरुआत करने वालों के लिए {t}","{t}: 5 मिनट में समझें"],
+Ideas:["{t} की शुरुआत कैसे करें","{t} में 5 आम गलतियाँ","{t}: सस्ता बनाम महँगा","7 दिन का {t} चैलेंज","{t} पर आपके सवालों के जवाब"],
+Bio:["{t} क्रिएटर | हर हफ़्ते नया वीडियो | फ़ॉलो करें","{t} के आसान और मज़ेदार वीडियो। साथ जुड़िए!","{t} सीख भी रहे हैं और सिखा भी रहे हैं","रोज़ थोड़ा {t}। कोलैब के लिए DM करें"],
+Thumbnails:["हैरान चेहरा + लिखें: {t}?!","{t} की पहले और बाद वाली फ़ोटो","{t} का क्लोज़-अप + लिखें: आसान तरीका","एक चीज़ पर लाल घेरा + लिखें: मिस मत करना"]}};
+const CATS={
+General:{English:[],Hinglish:[],"हिन्दी":[]},
+Cooking:{English:["{t} in 10 minutes","{t} with only 3 ingredients","Street style {t} at home"],Hinglish:["10 minute mein {t}","Sirf 3 cheezon se {t}","Ghar par street style {t}"],"हिन्दी":["10 मिनट में {t}","सिर्फ़ 3 चीज़ों से {t}","घर पर स्ट्रीट स्टाइल {t}"]},
+Gaming:{English:["{t}: pro tips nobody told you","Noob vs pro in {t}","My best {t} moments"],Hinglish:["{t} ke pro tips","{t} mein noob vs pro","Mere best {t} moments"],"हिन्दी":["{t} के प्रो टिप्स","{t} में नूब बनाम प्रो","मेरे सबसे अच्छे {t} पल"]},
+Comedy:{English:["When {t} goes completely wrong","Types of people during {t}","Expectation vs reality: {t}"],Hinglish:["Jab {t} ulta pad jaye","{t} ke time har tarah ke log","{t}: soch vs sachchai"],"हिन्दी":["जब {t} उल्टा पड़ जाए","{t} के समय तरह-तरह के लोग","{t}: सोच बनाम सच्चाई"]},
+Travel:{English:["{t} on a small budget","One day in {t}","Mistakes to avoid at {t}"],Hinglish:["Kam budget mein {t}","{t} mein ek din","{t} par yeh galtiyan mat karna"],"हिन्दी":["कम बजट में {t}","{t} में एक दिन","{t} में ये गलतियाँ मत करना"]}};
+const EN={intro:"Type your topic and get free captions, hashtags, titles and ideas. No login needed.",ph:"Topic, e.g. Maggi recipe",go:"Generate",share:"Share this website on WhatsApp",empty:"Enter a topic first.",copy:"Copy",copied:"Copied",hold:"Press and hold the text to copy",wa:"Share on WhatsApp",
+tips:'<h2>Tips for a good post</h2><p><b>Title:</b> say clearly what the video offers. Avoid false clickbait.</p><p><b>Thumbnail:</b> one large face or object, and 3-4 words.</p><p><b>First 5 seconds:</b> get straight to the point.</p>',
+privacy:"<b>Privacy:</b> What you type stays on your phone. This website does not save it or send it anywhere."};
+const HI={intro:"अपना विषय लिखें और मुफ़्त कैप्शन, हैशटैग, टाइटल और आइडिया पाएँ। लॉगिन की ज़रूरत नहीं।",ph:"विषय, जैसे मैगी रेसिपी",go:"बनाएँ",share:"यह वेबसाइट WhatsApp पर शेयर करें",empty:"पहले विषय लिखें।",copy:"कॉपी करें",copied:"कॉपी हो गया",hold:"कॉपी करने के लिए टेक्स्ट को दबाकर रखें",wa:"WhatsApp पर भेजें",
+tips:'<h2>अच्छी पोस्ट के लिए टिप्स</h2><p><b>टाइटल:</b> साफ़ बताएँ कि वीडियो में क्या है। झूठे क्लिकबेट से बचें।</p><p><b>थंबनेल:</b> एक बड़ा चेहरा या चीज़, और 3-4 शब्द।</p><p><b>पहले 5 सेकंड:</b> सीधे मुद्दे पर आएँ।</p>',
+privacy:"<b>प्राइवेसी:</b> आप जो लिखते हैं वह आपके फ़ोन में ही रहता है। यह वेबसाइट उसे न सेव करती है, न कहीं भेजती है।"};
+const NAMES={General:"सामान्य",Cooking:"कुकिंग",Gaming:"गेमिंग",Comedy:"कॉमेडी",Travel:"घूमना",Captions:"कैप्शन",Titles:"टाइटल",Ideas:"आइडिया",Hashtags:"हैशटैग",Bio:"बायो",Thumbnails:"थंबनेल"};
 let lang='English',type='Captions',cat='General';
 const $=id=>document.getElementById(id);
-function choices(id,list,get,set){$(id).replaceChildren(...list.map(n=>{const b=document.createElement('button');b.textContent=n;b.className=get()===n?'on':'';b.onclick=()=>{set(n);draw()};return b}))}
-function draw(){choices('lang',['English','Hinglish'],()=>lang,v=>lang=v);choices('cat',Object.keys(CATS),()=>cat,v=>cat=v);choices('type',['Captions','Titles','Ideas','Hashtags','Bio','Thumbnails'],()=>type,v=>type=v)}
-function card(text){const d=document.createElement('div');d.className='card';const p=document.createElement('div');p.textContent=text;const b=document.createElement('button');b.textContent='Copy';b.onclick=()=>navigator.clipboard.writeText(text).then(()=>b.textContent='Copied',()=>b.textContent='Press and hold the text to copy');const w=document.createElement('a');w.textContent='Share on WhatsApp';w.href='https://wa.me/?text='+encodeURIComponent(text);w.target='_blank';w.rel='noopener';w.style.cssText='margin-left:12px;color:inherit';d.append(p,b,w);return d}
+const ui=()=>lang==='हिन्दी'?HI:EN;
+const label=n=>lang==='हिन्दी'&&NAMES[n]||n;
+function choices(id,list,get,set){$(id).replaceChildren(...list.map(n=>{const b=document.createElement('button');b.textContent=label(n);b.className=get()===n?'on':'';b.onclick=()=>{set(n);draw()};return b}))}
+function draw(){const u=ui();document.documentElement.lang=lang==='हिन्दी'?'hi':'en';
+$('intro').textContent=u.intro;$('topic').placeholder=u.ph;$('topic').setAttribute('aria-label',u.ph);$('go').textContent=u.go;$('share').textContent=u.share;$('tips').innerHTML=u.tips;$('privacy').innerHTML=u.privacy;
+choices('lang',['English','हिन्दी','Hinglish'],()=>lang,v=>{lang=v;$('out').replaceChildren()});choices('cat',Object.keys(CATS),()=>cat,v=>cat=v);choices('type',['Captions','Titles','Ideas','Hashtags','Bio','Thumbnails'],()=>type,v=>type=v)}
+function card(text){const u=ui();const d=document.createElement('div');d.className='card';const p=document.createElement('div');p.textContent=text;const b=document.createElement('button');b.textContent=u.copy;b.onclick=()=>navigator.clipboard.writeText(text).then(()=>b.textContent=u.copied,()=>b.textContent=u.hold);const w=document.createElement('a');w.textContent=u.wa;w.href='https://wa.me/?text='+encodeURIComponent(text);w.target='_blank';w.rel='noopener';w.style.cssText='margin-left:12px;color:inherit';d.append(p,b,w);return d}
 $('go').onclick=()=>{
 const t=$('topic').value.trim();
-if(!t){$('out').replaceChildren(card('Enter a topic first.'));return}
+if(!t){$('out').replaceChildren(card(ui().empty));return}
 if(type==='Hashtags'){const w=t.toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu,'').split(/\s+/).filter(Boolean);const j=w.join('');
 $('out').replaceChildren(card([...new Set([j,...w,j+'video',j+'tips',j+'lover',...(cat==='General'?[]:[cat.toLowerCase()]),'creator','contentcreator','youtubeshorts','reels','trending','viral','india'])].filter(Boolean).map(x=>'#'+x).join(' ')));return}
 $('out').replaceChildren(...[...(type==='Ideas'?CATS[cat][lang]:[]),...DATA[lang][type]].map(s=>card(s.replaceAll('{t}',t))))};
